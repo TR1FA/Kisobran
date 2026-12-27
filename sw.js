@@ -1,5 +1,5 @@
 // Povećaj CACHE pri svakom izdanju, da instalirane aplikacije povuku nove fajlove.
-const CACHE = 'kisobran-1.1';
+const CACHE = 'kisobran-1.1.1';
 const FILES = ['./', 'index.html', 'styles.css', 'config.js', 'core.js', 'app.js', 'manifest.webmanifest',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

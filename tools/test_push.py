@@ -27,9 +27,10 @@ with sync_playwright() as p:
         except Exception: time.sleep(.5)
     c = br.contexts[0]; c.grant_permissions(["geolocation", "notifications"], origin=URL.rstrip("/") if URL.count("/") == 3 else "/".join(URL.split("/")[:3])); c.set_geolocation({"latitude": 44.8123, "longitude": 20.4567})
     g = c.pages[0]; errs = []; g.on("pageerror", lambda e: errs.append(str(e))); g.goto(URL); g.wait_for_selector("#main:not([hidden])", timeout=30000)
+    ok("noćni prekidač sakriven dok je isključeno", not g.is_visible("#bnr"))
     for r in g.evaluate(RULES): ok("pravilo: " + r[0], r[1])
     try:
-        g.wait_for_function("navigator.serviceWorker.controller", timeout=15000); g.click("#bon"); g.wait_for_function("!document.getElementById('bon').disabled", timeout=70000); print("  ", g.inner_text("#bh")); ok("uključeno", g.is_checked("#bon"))
+        g.wait_for_function("navigator.serviceWorker.controller", timeout=15000); g.click("#bon"); g.wait_for_function("!document.getElementById('bon').disabled", timeout=70000); print("  ", g.inner_text("#bh")); ok("uključeno", g.is_checked("#bon") and g.is_visible("#bnr"))
         new = [r for r in n() if r["id"] not in before]; ok("lokacija zaokružena", len(new) == 1 and str(new[0]["lat"]) == "44.81" and str(new[0]["lon"]) == "20.46")
         got = []
         for _ in range(20):
