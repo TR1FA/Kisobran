@@ -25,6 +25,11 @@ proverom po mesecima. Kiša po satu, najnovija prognoza (CSI, više je bolje):
 Ograničenja: podešeno za Srbiju; aerodrom nije isto što i svaka ulica; radar ne vidi najslabiju rosulju;
 procena kretanja je najkorisnija za prvih 30 minuta.
 
+## Obaveštenje pre kiše
+Supabase funkcija `kisobran` na svakih 10 minuta radi istu računicu (`core.js`) za svaku prijavu i javlja kad kiša
+stiže za 10–40 minuta. Čuva se samo adresa za obaveštenja i lokacija na oko 1 km; isključivanje briše oboje.
+Posle svake izmene `core.js` pokrenuti i `py tools/server.py deploy`.
+
 ## Razvoj
 Bez građenja i ključeva. Pri izdanju povećati `CACHE` u `sw.js`.
 `py tools/test.py <folder za slike> [adresa]` · `py tools/make_icons.py`

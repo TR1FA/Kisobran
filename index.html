@@ -26,6 +26,10 @@
   <section id="verdict" class="card verdict"></section>
   <section class="card"><h2>Naredna 2 sata</h2><div id="two"></div></section>
   <section class="card"><h2>Po satima</h2><div id="hours" class="scroll" tabindex="0" aria-label="Prognoza po satima"></div></section>
+  <section class="card" id="bell"><h2>Obaveštenje pre kiše</h2>
+    <label class="sw"><span>Javi mi kad kiša krene ka meni</span><input type="checkbox" id="bon" role="switch"></label>
+    <label class="sw" id="bnr" hidden><span>Javljaj i noću (22–7 h)</span><input type="checkbox" id="bn" role="switch"></label>
+    <p class="hint" id="bh" role="status"></p></section>
   <section class="card"><h2>Radar</h2><div id="map"></div>
     <div class="play"><button id="playb" aria-label="Pusti ili zaustavi">▶</button><input id="slide" type="range" min="0" max="0" value="0" aria-label="Vreme radarske slike"><span id="rtime"></span></div>
     <p class="hint" id="rhint"></p></section>
@@ -36,10 +40,10 @@
     <details><summary>Kako se računa kiša</summary>
       <p>Aplikacija ne veruje jednom izvoru. Uzima osam nezavisnih prognoza i računa zajedničku verovatnoću. Računica je podešena prema stvarnim osmatranjima sa aerodroma u Beogradu i Nišu iz 2026. godine, pa procenat znači ono što piše.</p>
       <p>Za naredna dva sata prati oblake na radaru i računa kuda se kreću. Radar vodi u prvih sat vremena, a modeli kasnije. Vrlo slaba rosulja može da promakne radaru.</p>
-      <p>Lokacija se šalje samo servisima za prognozu, naziv mesta i mape. Aplikacija nema svoj server.</p></details>
+      <p>Lokacija se šalje samo servisima za prognozu, naziv mesta i mape. Ako uključiš obaveštenja, server čuva i lokaciju zaokruženu na oko 1 km. Briše se kad ih isključiš.</p></details>
     <p>Podaci: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Naziv mesta: <a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener">BigDataCloud</a></p>
     <p>Zvanična upozorenja: <a href="https://www.hidmet.gov.rs/" target="_blank" rel="noopener">RHMZ</a> · <a href="https://meteoalarm.org/" target="_blank" rel="noopener">Meteoalarm</a></p>
-    <p id="ver">Kišobran 1.0</p>
+    <p id="ver">Kišobran 1.1</p>
   </footer>
 </main>
 <dialog id="dlg" aria-label="Izbor mesta">
@@ -49,6 +53,7 @@
   <div id="found"></div>
 </dialog>
 <script src="vendor/leaflet.js"></script>
+<script src="config.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 </body>

@@ -60,7 +60,7 @@ async function load() {
     let pl = sel;
     if (sel.here) {
       const old = store.get('last');
-      try { pl = { here: true, ...await position() }; }
+      try { pl = { here: true, ...await position() }; bellMove(pl); }
       catch (e) {
         if (my !== run) return;
         if (!old) { $('pname').textContent = 'Izaberi mesto'; say('Telefon nije dao lokaciju. Dozvoli pristup lokaciji za ovu stranicu ili <button onclick="openDlg()">izaberi mesto ručno</button>.'); return; }
@@ -246,7 +246,7 @@ function render() {
     + box('UV indeks', round(uv), `Sada ${uvt(uv)}, danas najviše ${round(uvm)}`) + box('Vlažnost', round(c.relative_humidity_2m) + '%', `Tačka rose ${round(c.dew_point_2m)}°`)
     + box('Pritisak', round(c.pressure_msl) + ' hPa', dp > 1 ? 'Raste' : dp < -1 ? 'Pada' : 'Stabilan') + box('Vidljivost', c.visibility == null ? '–' : c.visibility >= 10000 ? '10+ km' : num(c.visibility / 1000) + ' km', c.visibility < 1000 ? 'Magla, vozi oprezno' : c.visibility < 5000 ? 'Smanjena' : 'Dobra')
     + box('Sunce', hm(dd.sunset[di]), `Zalazak. Izlazak u ${hm(dd.sunrise[di])}`) + (q ? box('Polen', pol.length ? 'Ima ga' : 'Nema', pol.length ? pol.map(x => x[0]).join(', ') : 'Nema značajnog polena') : '');
-  $('ver').textContent = `Kišobran 1.0 · osveženo u ${hm(D.at)}`;
+  $('ver').textContent = `Kišobran 1.1 · osveženo u ${hm(D.at)}`;
   $('main').hidden = false;
 }
 
@@ -274,6 +274,54 @@ $('found').onclick = e => {
 function pick(p) { sel = p; store.set('sel', p); $('dlg').close(); scrollTo(0, 0); load(); }
 $('here').onclick = () => pick({ here: true }); $('place').onclick = openDlg; $('dclose').onclick = () => $('dlg').close(); $('refresh').onclick = load;
 $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };
+
+// ---------- obaveštenje pre kiše ----------
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const bell = t => { $('bh').textContent = t; };
+const HOW = 'Radi i kad je aplikacija zatvorena. Važi za mesto gde si poslednji put otvorio aplikaciju, pa je na putu otvori jednom. Provera je na svakih 10 minuta.';
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('servis za obaveštenja ne odgovara')), ms))]);
+async function bellSend(type, sub, extra = {}) {
+  const r = await fetch(PUSH.url, { signal: AbortSignal.timeout(20000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, sub: sub.toJSON(), ...extra }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'HTTP ' + r.status); return j;
+}
+const subNow = async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? r.pushManager.getSubscription() : null; };
+const where = p => ({ lat: +p.lat.toFixed(2), lon: +p.lon.toFixed(2), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, night: $('bn').checked });
+function bellShow(on) { $('bon').checked = on; $('bnr').hidden = !on; store.set('bell', on); }
+async function bellInit() {
+  $('bn').checked = store.get('night', false);
+  if (!canPush) { $('bon').disabled = true; return bell(/iPhone|iPad/.test(navigator.userAgent) ? 'Prvo dodaj aplikaciju na početni ekran (Podeli → Dodaj na početni ekran), otvori je odatle, pa uključi ovde.' : 'Ovaj pregledač ne podržava obaveštenja.'); }
+  const on = Notification.permission === 'granted' && !!await subNow();
+  const lost = store.get('bell', false) && !on; bellShow(on);
+  bell(lost ? 'Telefon je ugasio obaveštenja. Uključi ih ponovo.' : HOW);
+}
+// tiho javlja serveru novo mesto pri svakom otvaranju
+async function bellMove(p) {
+  try { if (!canPush || !store.get('bell', false)) return; const s = await subNow(); if (s) await bellSend('save', s, where(p)); }
+  catch { bell('Nova lokacija nije stigla do servera. Obaveštenja važe za prethodno mesto.'); }
+}
+$('bon').onchange = async () => {
+  const on = $('bon').checked; $('bon').disabled = true; let s;
+  try {
+    if (!on) { s = await subNow(); if (s) { await bellSend('off', s); await s.unsubscribe(); } bellShow(false); bell('Isključeno. Tvoja lokacija je obrisana sa servera.'); return; }
+    bell('Uključujem…');
+    if (await Notification.requestPermission() !== 'granted') { bellShow(false); return bell('Obaveštenja su zabranjena. Dozvoli ih u podešavanjima telefona za Kišobran.'); }
+    let p; try { p = await position(); } catch { bellShow(false); return bell('Potrebna je lokacija. Dozvoli pristup, pa pokušaj ponovo.'); }
+    const r = await within(navigator.serviceWorker.ready, 10000);
+    s = await r.pushManager.getSubscription() || await within(r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(PUSH.key) }), 25000);
+    const j = await bellSend('save', s, { ...where(p), hello: true }); bellShow(true);
+    bell((j.hello ? 'Uključeno. Poslao sam ti probno obaveštenje. ' : 'Uključeno, ali probno obaveštenje nije poslato. ') + HOW);
+  } catch (e) {
+    if (on) { if (s) s.unsubscribe().catch(() => { }); bellShow(false); bell('Nije uspelo: ' + e.message + '. Pokušaj ponovo.'); }
+    else { bellShow(true); bell('Nije isključeno, server ne odgovara. Pokušaj ponovo.'); }
+  } finally { $('bon').disabled = false; }
+};
+$('bn').onchange = async () => {
+  store.set('night', $('bn').checked); const p = store.get('last');
+  try { const s = await subNow(); if (s && p) await bellSend('save', s, where(p)); bell('Sačuvano.'); }
+  catch { $('bn').checked = !$('bn').checked; store.set('night', $('bn').checked); bell('Nije sačuvano. Proveri internet.'); }
+};
+bellInit().catch(() => { });
 
 // ---------- pokretanje ----------
 const stale = () => !D || Date.now() / 1000 - D.at > 300;
