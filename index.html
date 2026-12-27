@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kišobran — vremenska prognoza</title>
+<meta name="description" content="Da li će padati kiša baš ovde: osam prognostičkih modela i radar na jednom mestu.">
+<meta name="theme-color" content="#14304a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kišobran">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <button id="place" class="place" aria-haspopup="dialog"><span id="pin">◎</span><b id="pname">Tražim lokaciju…</b><i>▾</i></button>
+  <button id="refresh" class="round" aria-label="Osveži"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.5M20 4v7h-7"/></svg></button>
+</header>
+<div id="msg" role="status" hidden></div>
+<main id="main" hidden>
+  <section id="now"></section>
+  <section id="verdict" class="card verdict"></section>
+  <section class="card"><h2>Naredna 2 sata</h2><div id="two"></div></section>
+  <section class="card"><h2>Po satima</h2><div id="hours" class="scroll" tabindex="0" aria-label="Prognoza po satima"></div></section>
+  <section class="card"><h2>Radar</h2><div id="map"></div>
+    <div class="play"><button id="playb" aria-label="Pusti ili zaustavi">▶</button><input id="slide" type="range" min="0" max="0" value="0" aria-label="Vreme radarske slike"><span id="rtime"></span></div>
+    <p class="hint" id="rhint"></p></section>
+  <section class="card"><h2>Da li se modeli slažu?</h2><div id="agree"></div></section>
+  <section class="card"><h2>Narednih 10 dana</h2><div id="days"></div></section>
+  <section id="grid" class="grid"></section>
+  <footer>
+    <details><summary>Kako se računa kiša</summary>
+      <p>Aplikacija ne veruje jednom izvoru. Uzima osam nezavisnih prognoza i računa zajedničku verovatnoću. Računica je podešena prema stvarnim osmatranjima sa aerodroma u Beogradu i Nišu iz 2026. godine, pa procenat znači ono što piše.</p>
+      <p>Za naredna dva sata prati oblake na radaru i računa kuda se kreću. Radar vodi u prvih sat vremena, a modeli kasnije. Vrlo slaba rosulja može da promakne radaru.</p>
+      <p>Lokacija se šalje samo servisima za prognozu, naziv mesta i mape. Aplikacija nema svoj server.</p></details>
+    <p>Podaci: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Naziv mesta: <a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener">BigDataCloud</a></p>
+    <p>Zvanična upozorenja: <a href="https://www.hidmet.gov.rs/" target="_blank" rel="noopener">RHMZ</a> · <a href="https://meteoalarm.org/" target="_blank" rel="noopener">Meteoalarm</a></p>
+    <p id="ver">Kišobran 1.0</p>
+  </footer>
+</main>
+<dialog id="dlg" aria-label="Izbor mesta">
+  <div class="dhead"><h2>Mesto</h2><button id="dclose" class="round" aria-label="Zatvori">✕</button></div>
+  <input id="q" type="search" placeholder="Pronađi mesto…" autocomplete="off" aria-label="Pronađi mesto">
+  <button id="here" class="row"><span>◎</span><b>Moja lokacija</b></button>
+  <div id="found"></div>
+</dialog>
+<script src="vendor/leaflet.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
